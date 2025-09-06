@@ -1,0 +1,87 @@
+
+-- Define the moveable box script for Roblox
+
+-- Create the user's game character reference
+local player = game.Players.LocalPlayer
+-- Create the user's character's humanoid reference
+local humanoid = player.Character:FindFirstChild("Humanoid")
+
+-- Initialize the saved position variable
+local savedPosition = Vector3.new()
+
+-- Function to create the moveable box with buttons
+function createMoveableBox()
+    -- Create a new part for the moveable box
+    local box = Instance.new("Part")
+    box.Parent = player.Character
+    box.Name = "MoveableBox"
+    box.Position = player.Character.HumanoidRootPart.Position
+    box.Size = Vector3.new(1, 1, 1)
+    box.Material = Enum.Material.Neon
+    box.Transparency = 0.5
+    box.CanCollide = false
+
+    -- Create the Save button
+    local saveButton = Instance.new("Button")
+    saveButton.Parent = box
+    saveButton.Name = "SaveButton"
+    saveButton.Position = UDim2.new(0.5, 0, 0.5, 0)
+    saveButton.Size = UDim2.new(0.1, 0.1, 0.05, 0.05)
+    saveButton.Text = "Save"
+    saveButton.BackgroundTransparency = 1
+    saveButton.Font = Enum.Font.ArialBold
+    saveButton.FontSize = "Size24"
+    saveButton.TextColor3 = Color3.new(1, 0, 0)
+    saveButton.ZIndex = 10
+
+    -- Connect the Save button event
+    saveButton.MouseButton1Click:Connect(function()
+        savedPosition = player.Character.HumanoidRootPart.Position
+    end)
+
+    -- Create the Float button
+    local floatButton = Instance.new("Button")
+    floatButton.Parent = box
+    floatButton.Name = "FloatButton"
+    floatButton.Position = UDim2.new(0.5, 0, 0.85, 0)
+    floatButton.Size = UDim2.new(0.1, 0.1, 0.05, 0.05)
+    floatButton.Text = "Float"
+    floatButton.BackgroundTransparency = 1
+    floatButton.Font = Enum.Font.ArialBold
+    floatButton.FontSize = "Size24"
+    floatButton.TextColor3 = Color3.new(0, 1, 0)
+    floatButton.ZIndex = 10
+
+    -- Connect the Float button event
+    floatButton.MouseButton1Click:Connect(function()
+        -- Set the box's CanCollide to false to allow it to go through walls
+        box.CanCollide = false
+
+        -- Start the float animation using TweenService
+        local tween = game:GetService("TweenService"):Create(box, TweenInfo.new(1, Enum.EasingStyle.Linear), {Position = savedPosition})
+        tween:Play()
+
+        -- Add a rolling animation
+        local rollingAnimation = Instance.new("NumberSequence")
+        rollingAnimation.Parent = box
+        rollingAnimation.Name = "Rolling"
+        rollingAnimation.KeyPoints = {0, 0, math.pi / 4, 0, -math.pi / 4, 0}
+        rollingAnimation.Loop = true
+        rollingAnimation.TimePosition = 0
+        rollingAnimation:Play()
+
+        -- Wait for the animation to complete before setting CanCollide back to true
+        tween.Completed:Wait()
+        box.CanCollide = true
+
+        -- Remove the buttons after the animation is done
+        saveButton:Destroy()
+        floatButton:Destroy()
+    end)
+
+    -- Create the Noclip button
+    local noclipButton = Instance.new("Button")
+    noclipButton.Parent = box
+    noclipButton.Name = "NoclipButton"
+    noclipButton.Position = UDim2.new(0.5, 0, 0.15, 0)
+    noclipButton.Size = UDim2.new(0.1, 0.
